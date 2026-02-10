@@ -15,8 +15,7 @@ class CartEntityTest {
                 "Clean Code",
                 49.99,
                 5,
-                "Robert C. Martin",
-                "9780132350884"
+                "Robert C. Martin"
         );
 
         cart.addProduct(product);
@@ -32,8 +31,7 @@ class CartEntityTest {
                 "Effective Java",
                 59.99,
                 3,
-                "Joshua Bloch",
-                "9780134685991"
+                "Joshua Bloch"
         );
 
         cart.addProduct(product);
@@ -49,16 +47,14 @@ class CartEntityTest {
                 "Book A",
                 10.0,
                 1,
-                "Author A",
-                "111"
+                "Author A"
         );
 
         ProductEntity product2 = new BookEntity(
                 "Book B",
                 20.0,
                 2,
-                "Author B",
-                "222"
+                "Author B"
         );
 
         cart.addProduct(product1);

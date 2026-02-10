@@ -27,16 +27,14 @@ class BookEntityTest {
                 "Book A",
                 10.0,
                 1,
-                "George Orwell",
-                "111"
+                "George Orwell"
         );
 
         BookEntity book2 = new BookEntity(
                 "Book B",
                 20.0,
                 3,
-                "George Orwell",
-                "222"
+                "George Orwell"
         );
 
         assertEquals(book1, book2);
@@ -48,16 +46,14 @@ class BookEntityTest {
                 "1984",
                 15.0,
                 2,
-                "George Orwell",
-                "111"
+                "George Orwell"
         );
 
         BookEntity book2 = new BookEntity(
                 "Brave New World",
                 15.0,
                 2,
-                "Aldous Huxley",
-                "222"
+                "Aldous Huxley"
         );
 
         assertNotEquals(book1, book2);
@@ -83,16 +79,14 @@ class BookEntityTest {
                 "Book A",
                 10.0,
                 1,
-                "Isaac Asimov",
-                "111"
+                "Isaac Asimov"
         );
 
         BookEntity book2 = new BookEntity(
                 "Book B",
                 20.0,
                 2,
-                "Isaac Asimov",
-                "222"
+                "Isaac Asimov"
         );
 
         assertEquals(book1.hashCode(), book2.hashCode());

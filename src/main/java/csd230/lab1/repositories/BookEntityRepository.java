@@ -13,5 +13,4 @@ public interface BookEntityRepository extends JpaRepository<BookEntity, Long> {
     List<BookEntity> findAllByTitleLike(String title);
     @Query
     List<BookEntity> findAllByPriceLessThanEqual(double price);
-    List<Book> findByIsbn(String isbn);
 }

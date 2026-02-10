@@ -9,12 +9,11 @@ import java.util.Objects;
 public class BookEntity extends PublicationEntity {
 
     private String author;
-    private String isbn;
 
     public BookEntity() {}
 
-    public BookEntity(String t, double p, int c, String a, String i) {
-        super(t, p, c); this.author = a; this.isbn = i;
+    public BookEntity(String t, double p, int c, String a) {
+        super(t, p, c); this.author = a;
     }
 
     public String getAuthor() {
@@ -29,7 +28,6 @@ public class BookEntity extends PublicationEntity {
     public String toString() {
         return "Book{" +
                 "author='" + author + '\'' +
-                "isbn='" + isbn + '\'' +
                 '}' + super.toString();
     }
 
