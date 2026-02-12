@@ -16,6 +16,8 @@ public class DiscMagEntity extends MagazineEntity {
         return hasDisc;
     }
 
+    public void setHasDisc(boolean hasDisc) { this.hasDisc = hasDisc; }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

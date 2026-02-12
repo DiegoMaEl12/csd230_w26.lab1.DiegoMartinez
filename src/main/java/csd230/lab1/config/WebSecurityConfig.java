@@ -1,38 +1,50 @@
 package csd230.lab1.config;
 
-
 import csd230.lab1.services.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
 
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-
     private final CustomUserDetailsService userDetailsService;
-
 
     public WebSecurityConfig(CustomUserDetailsService userDetailsService) {
         this.userDetailsService = userDetailsService;
     }
 
-
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
                 .authorizeHttpRequests((requests) -> requests
                         // 1. Allow public access to specific endpoints
-                        .requestMatchers("/h2-console/**", "/login", "/css/**", "/js/**", "/register", "/api/rest/**").permitAll()
+                        .requestMatchers("/h2-console/**",
+                                "/login",
+                                "/css/**",
+                                "/js/**",
+                                "/api/rest/**"           // allow unrestricted access to rest api for testing
 
-                        .requestMatchers("/v3/api-docs/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs.yaml").permitAll()
+                        ).permitAll()
+
+                        // --- ADD THESE LINES FOR SWAGGER ---
+                        .requestMatchers(
+                                "/v3/api-docs",          // The actual JSON data
+                                "/v3/api-docs/**",       // Support for groups
+                                "/swagger-ui/**",        // UI static resources
+                                "/swagger-ui.html",      // UI entry point
+                                "/v3/api-docs.yaml"      // YAML version
+                        ).permitAll()
+
+
+                        // ------------------------------------
 
                         // 2. Admin only endpoints (CRUD operations on books)
                         .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("ADMIN")
@@ -51,23 +63,22 @@ public class WebSecurityConfig {
                         .permitAll()
                 );
 
-
         // Required for H2 Console to work with Spring Security (it uses frames)
-        http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+        http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable));
 
-        // Disable CSRF specifically for H2 Console
-        http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
-
-
+//        // Disable CSRF specifically for H2 Console
+//        http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
+        // --- CHANGE THIS SECTION ---
+        http.csrf(csrf -> csrf
+                .ignoringRequestMatchers("/h2-console/**", "/api/rest/**") // Add your API path here
+        );
         return http.build();
     }
-
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
