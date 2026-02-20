@@ -3,10 +3,7 @@ package csd230.lab1;
 
 import com.github.javafaker.Commerce;
 import com.github.javafaker.Faker;
-import csd230.lab1.entities.BookEntity;
-import csd230.lab1.entities.CartEntity;
-import csd230.lab1.entities.ProductEntity;
-import csd230.lab1.entities.UserEntity;
+import csd230.lab1.entities.*;
 import csd230.lab1.pojos.Cart;
 import csd230.lab1.pojos.Magazine;
 import csd230.lab1.pojos.Product;
@@ -23,6 +20,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,40 +52,76 @@ public class Application implements CommandLineRunner {
 
     @Override
     @Transactional
-    public void run(String... args) throws Exception {
+    public void run(String... args) {
         Faker faker = new Faker();
-        Commerce cm = faker.commerce();
-        com.github.javafaker.Number number = faker.number();
-        com.github.javafaker.Book fakeBook = faker.book();
-        String name = cm.productName();
-        String description = cm.material();
 
         for (int i = 0; i < 10; i++) {
-            // We call the faker methods inside the loop so each book gets unique data
             String title = faker.book().title();
             String author = faker.book().author();
             String priceString = faker.commerce().price();
 
-            // Create the book entity with the random data
-            BookEntity book = new BookEntity(
-                    title,
-                    Double.parseDouble(priceString),
-                    10,      // Defaulting to 10 copies each
-                    author
-            );
+            BookEntity book = new BookEntity(title, Double.parseDouble(priceString), 10, author);
 
-            // Save to database
             productRepository.save(book);
 
             System.out.println("Saved Book " + (i + 1) + ": " + title + " by " + author);
         }
 
+        for (int i = 0; i < 10; i++) {
 
+            String title = faker.book().title();
+            String priceString = faker.commerce().price();
+            double price = Double.parseDouble(priceString);
+
+            int copies = faker.number().numberBetween(5, 50);
+            int orderQty = faker.number().numberBetween(10, 100);
+            LocalDateTime currentIssue = LocalDateTime.now().minusDays(faker.number().numberBetween(0, 730));
+
+            MagazineEntity magazine = new MagazineEntity(title, price, copies, orderQty, currentIssue);
+
+            productRepository.save(magazine);
+            System.out.println("Saved Magazine " + (i + 1) + ": " + title + " (Issue: " + currentIssue.toLocalDate() + ")");
+        }
+
+        for (int i = 0; i < 10; i++) {
+
+            String serialNumber = faker.code().ean13();
+            int quantity = faker.number().numberBetween(5, 30);
+            String[] storageOptions = {"256GB", "512GB", "1TB", "2TB"};
+            String storageSize = storageOptions[faker.number().numberBetween(0, storageOptions.length)];
+            double price = faker.number().randomDouble(2, 800, 2500);
+
+            LaptopEntity laptop = new LaptopEntity(serialNumber, quantity, storageSize, price);
+
+            productRepository.save(laptop);
+            System.out.println("Saved Laptop " + (i + 1) +
+                    " | Serial: " + serialNumber +
+                    " | Storage: " + storageSize +
+
+
+                    " | Price: $" + price);
+        }
+
+        for (int i = 0; i < 10; i++) {
+
+            String title = faker.book().title();
+            double price = faker.number().randomDouble(2, 5, 25);
+            int copies = faker.number().numberBetween(5, 50);
+            int orderQty = faker.number().numberBetween(10, 100);
+            LocalDateTime currentIssue = LocalDateTime.now().minusDays(faker.number().numberBetween(0, 730));
+            boolean hasDisc = faker.bool().bool();
+
+            DiscMagEntity discMag = new DiscMagEntity(title, price, copies, orderQty, currentIssue, hasDisc);
+            productRepository.save(discMag);
+
+            System.out.println("Saved DiscMag " + (i + 1) +
+                    " | Title: " + title +
+                    " | Has Disc: " + hasDisc);
+        }
 
         // ------------------------------------
         // CREATE USERS (Lecture 2.6)
         // ------------------------------------
-
 
         // Admin User (Can Add/Edit/Delete)
         UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
